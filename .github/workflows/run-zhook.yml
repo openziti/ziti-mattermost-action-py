@@ -35,7 +35,7 @@ jobs:
       - name: Run Python Script Directly
         env:
           INPUT_ZITIID: ${{ secrets.ZITI_MATTERMOST_IDENTITY }}
-          INPUT_WEBHOOKURL: ${{ secrets.ZHOOK_URL_DEV_NOTIFICATIONS }}
+          INPUT_WEBHOOKURL: ${{ secrets.ZHOOK_URL_MM_WEBHOOK_TESTING }}
           INPUT_EVENTJSON: ${{ toJson(github.event) }}
           INPUT_ZITILOGLEVEL: 6
         shell: bash
@@ -55,7 +55,7 @@ jobs:
         shell: bash
         env:
           INPUT_ZITIID: ${{ secrets.ZITI_MATTERMOST_IDENTITY }}
-          INPUT_WEBHOOKURL: ${{ secrets.ZHOOK_URL_DEV_NOTIFICATIONS }}
+          INPUT_WEBHOOKURL: ${{ secrets.ZHOOK_URL_MM_WEBHOOK_TESTING }}
           INPUT_ZITILOGLEVEL: 6
           # through env, not pasted into the script, so a quote in a title or body cannot break or inject into it
           EVENT_JSON: ${{ toJson(github.event) }}
@@ -98,7 +98,7 @@ jobs:
         if: always()
         with:
           zitiId: ${{ secrets.ZITI_MATTERMOST_IDENTITY }}
-          webhookUrl: ${{ secrets.ZHOOK_URL_DEV_NOTIFICATIONS }}
+          webhookUrl: ${{ secrets.ZHOOK_URL_MM_WEBHOOK_TESTING }}
           eventJson: ${{ toJson(github.event) }}
           zitiLogLevel: 6
 

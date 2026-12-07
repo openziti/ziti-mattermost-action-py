@@ -150,8 +150,11 @@ card text under the thumbnail. A Mattermost system admin installs it once per se
 `./test-routing.sh` checks `webhooks`, `routes`, and `skip` with `--dry-run`, so it needs no Ziti identity and posts
 nothing. It needs `requirements.txt` installed, `jq`, and `gh`. The Lint workflow runs it on every push and PR.
 
-The Run Zhook workflow also posts each event live to the `-mm-webhook-testing` channel through `routes` and `skip`,
-using the `ZHOOK_URL_MM_WEBHOOK_TESTING` secret. A comment containing `skip-me` must not appear there.
+The Run Zhook workflow posts each event live to the `-mm-webhook-testing` channel, using the
+`ZHOOK_URL_MM_WEBHOOK_TESTING` secret. It runs zhook four ways (directly, in Docker, as an action, and as an action with
+`routes` and `skip`), so each event posts there four times. Only the `routes` run skips a comment containing `skip-me`,
+so a skip-me comment posts three times, not four. GitHub runs `issue_comment` workflows from the default branch, so
+comment events test the workflow on `main`, not the one on a PR branch.
 
 Test `zhook.py` locally before deploying it as a GitHub Action using the built-in test mode:
 
