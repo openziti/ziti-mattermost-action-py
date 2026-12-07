@@ -20,6 +20,8 @@ jobs:
   test-run-zhook:
     runs-on: ubuntu-24.04
     name: Test Run Zhook Script
+    # in any other org (a personal fork, for one) the whole job is skipped
+    if: contains(fromJSON('["openziti", "openziti-test-kitchen", "netfoundry"]'), github.repository_owner)
     steps:
       - name: Install Debug Tools
         shell: bash
@@ -31,14 +33,10 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Run Python Script Directly
-        if: |
-          (github.repository_owner == 'openziti' || github.repository_owner == 'netfoundry')
         env:
           INPUT_ZITIID: ${{ secrets.ZITI_MATTERMOST_IDENTITY }}
-          INPUT_WEBHOOKURL: ${{ secrets.ZHOOK_URL_DEV_NOTIFICATIONS }}
+          INPUT_WEBHOOKURL: ${{ secrets.ZHOOK_URL_MM_WEBHOOK_TESTING }}
           INPUT_EVENTJSON: ${{ toJson(github.event) }}
-          INPUT_SENDERUSERNAME: GitHubZ
-          INPUT_SENDERICONURL: https://github.com/fluidicon.png
           INPUT_ZITILOGLEVEL: 6
         shell: bash
         run: |
@@ -53,15 +51,11 @@ jobs:
             python ./zhook.py
 
       - name: Run in Docker with Core Dumps
-        if: |
-          always()
-          && (github.repository_owner == 'openziti' || github.repository_owner == 'netfoundry')
+        if: always()
         shell: bash
         env:
           INPUT_ZITIID: ${{ secrets.ZITI_MATTERMOST_IDENTITY }}
-          INPUT_WEBHOOKURL: ${{ secrets.ZHOOK_URL_DEV_NOTIFICATIONS }}
-          INPUT_SENDERUSERNAME: GitHubZ
-          INPUT_SENDERICONURL: https://github.com/fluidicon.png
+          INPUT_WEBHOOKURL: ${{ secrets.ZHOOK_URL_MM_WEBHOOK_TESTING }}
           INPUT_ZITILOGLEVEL: 6
           # through env, not pasted into the script, so a quote in a title or body cannot break or inject into it
           EVENT_JSON: ${{ toJson(github.event) }}
@@ -73,8 +67,6 @@ jobs:
           INPUT_ZITIID=${INPUT_ZITIID}
           INPUT_WEBHOOKURL=${INPUT_WEBHOOKURL}
           INPUT_EVENTJSON=$(base64 -w 0 <<< "${EVENT_JSON}")
-          INPUT_SENDERUSERNAME=${INPUT_SENDERUSERNAME}
-          INPUT_SENDERICONURL=${INPUT_SENDERICONURL}
           INPUT_ZITILOGLEVEL=${INPUT_ZITILOGLEVEL}
           GITHUB_WORKSPACE=${GITHUB_WORKSPACE}
           GITHUB_EVENT_NAME=${GITHUB_EVENT_NAME}
@@ -103,16 +95,32 @@ jobs:
 
       - name: Run as a GH Action from the Local Checkout
         uses: ./  # use self as action
-        if: |
-          always()
-          && (github.repository_owner == 'openziti' || github.repository_owner == 'netfoundry')
+        if: always()
         with:
           zitiId: ${{ secrets.ZITI_MATTERMOST_IDENTITY }}
-          webhookUrl: ${{ secrets.ZHOOK_URL_DEV_NOTIFICATIONS }}
+          webhookUrl: ${{ secrets.ZHOOK_URL_MM_WEBHOOK_TESTING }}
           eventJson: ${{ toJson(github.event) }}
-          senderUsername: GitHubZ
-          senderIconUrl: https://github.com/fluidicon.png
           zitiLogLevel: 6
+
+      # posts to the -mm-webhook-testing channel through webhooks, routes, and skip; a comment containing skip-me
+      # must not post there
+      - name: Run as a GH Action with Routes
+        uses: ./
+        if: always()
+        with:
+          zitiId: ${{ secrets.ZITI_MATTERMOST_IDENTITY }}
+          webhooks: |
+            test=${{ secrets.ZHOOK_URL_MM_WEBHOOK_TESTING }}
+          routes: |
+            test: push issues issue_comment pull_request_review pull_request_review_comment release watch fork workflow_dispatch pull_request:!wide-attachments/**
+          skip: |
+            issue_comment.deleted sender.login=netfoundry-preview[bot]
+            issue_comment sender.login=netfoundry-preview[bot] comment.body!~Ready
+            issue_comment.deleted sender.login=vercel[bot]
+            issue_comment sender.login=vercel[bot] comment.body!~Ready
+            issue_comment comment.body~skip-me
+          githubToken: ${{ github.token }}
+          eventJson: ${{ toJson(github.event) }}
 
       - name: Print Debug Info
         if: always()

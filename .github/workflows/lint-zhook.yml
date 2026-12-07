@@ -16,3 +16,21 @@ jobs:
         run: |
           pip install flake8
           flake8 --config ./.flake8 ./zhook.py
+
+  test-routing:
+    name: Test webhooks, routes, and skip
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - uses: actions/checkout@v7
+
+      - name: Dry-run routing cases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pip install --requirement ./requirements.txt
+          bash ./test-routing.sh
