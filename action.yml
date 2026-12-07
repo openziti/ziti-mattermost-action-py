@@ -8,15 +8,33 @@ inputs:
     description: Identity JSON for an enrolled Ziti endpoint
     required: true
   webhookUrl:
-    description: Mattermost-channel-specific URLs for posting the event, one per line, empty to skip posting
-    required: true
+    description: Mattermost-channel-specific URLs for posting the event, one per line, each gets every event, empty to skip posting
+    required: false
+    default: ""
+  webhooks:
+    description: Named Mattermost-channel-specific URLs, one channel=url per line, for routes to pick from
+    required: false
+    default: ""
+  routes:
+    description: Events each named channel gets, one "channel:" line of space-separated rules per channel; a channel with no line gets every event
+    required: false
+    default: ""
   eventJson:
     description: GitHub event JSON (github.event)
     required: true
   githubToken:
-    description: github.token, makes a schedule or workflow_dispatch post report the current run as failed and list its failed jobs
+    description: github.token, makes a schedule or workflow_dispatch post report the current run as failed and list its failed jobs, and lists a PR's changed files for a path rule in routes
     required: false
     default: ""
+  skip:
+    description: Events not to post, one rule per line, "event[.action] field<op>value ..." where every condition must match and op is =, !=, ~ (contains) or !~ (does not contain); replaces the default, and empty posts everything
+    required: false
+    # zhook.py repeats this default as DEFAULT_SKIP for local runs
+    default: |
+      issue_comment.deleted sender.login=netfoundry-preview[bot]
+      issue_comment sender.login=netfoundry-preview[bot] comment.body!~Ready
+      issue_comment.deleted sender.login=vercel[bot]
+      issue_comment sender.login=vercel[bot] comment.body!~Ready
   senderUsername:
     description: Mattermost username
     required: false

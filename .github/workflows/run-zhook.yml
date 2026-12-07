@@ -114,6 +114,30 @@ jobs:
           senderIconUrl: https://github.com/fluidicon.png
           zitiLogLevel: 6
 
+      # posts to the -mm-webhook-testing channel through webhooks, routes, and skip; a comment containing skip-me
+      # must not post there
+      - name: Run as a GH Action with Routes
+        uses: ./
+        if: |
+          always()
+          && (github.repository_owner == 'openziti' || github.repository_owner == 'netfoundry')
+        with:
+          zitiId: ${{ secrets.ZITI_MATTERMOST_IDENTITY }}
+          webhooks: |
+            test=${{ secrets.ZHOOK_URL_MM_WEBHOOK_TESTING }}
+          routes: |
+            test: push issues issue_comment pull_request_review pull_request_review_comment release watch fork workflow_dispatch pull_request:!wide-attachments/**
+          skip: |
+            issue_comment.deleted sender.login=netfoundry-preview[bot]
+            issue_comment sender.login=netfoundry-preview[bot] comment.body!~Ready
+            issue_comment.deleted sender.login=vercel[bot]
+            issue_comment sender.login=vercel[bot] comment.body!~Ready
+            issue_comment comment.body~skip-me
+          githubToken: ${{ github.token }}
+          eventJson: ${{ toJson(github.event) }}
+          senderUsername: GitHubZ-routing
+          senderIconUrl: https://github.com/fluidicon.png
+
       - name: Print Debug Info
         if: always()
         shell: bash
