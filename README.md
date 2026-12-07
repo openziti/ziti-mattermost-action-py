@@ -38,7 +38,6 @@ jobs:
         webhookUrl: http://{my-mattermost-ziti-server}/hook/{my-mattermost-webhook-id}}
 
         eventJson: ${{ toJson(github.event) }}
-        senderUsername: GitHubZ
 ```
 
 ### Inputs
@@ -51,7 +50,7 @@ The identity can be created by enrolling via the `ziti edge enroll path/to/jwt [
 
 #### `webhookUrl`
 
-This input value is a Mattermost "Incoming Webhook" URL available over an OpenZiti Network to the identity specified by `zitiId`. This URL should be configured in Mattermost to allow posting to any valid channel with any sender username. The default username will be the `sender.login` from the GitHub Action event.
+This input value is a Mattermost "Incoming Webhook" URL available over an OpenZiti Network to the identity specified by `zitiId`. This URL should be configured in Mattermost to allow posting to any valid channel with any sender username. Each post uses the `sender.login` and avatar from the GitHub Action event.
 
 A Mattermost incoming webhook is locked to one channel. To post an event to more than one channel, list one webhook
 URL per line:
@@ -190,8 +189,6 @@ python3 zhook.py --test --event-type push --dry-run
 - `INPUT_WEBHOOKURL`: Mattermost webhook URLs, one per line (uses default if neither it nor `INPUT_WEBHOOKS` is set in
   test mode)
 - `INPUT_WEBHOOKS`, `INPUT_ROUTES`: named webhook URLs and the events each one gets (optional)
-- `INPUT_SENDERUSERNAME`: Override sender username (optional)
-- `INPUT_SENDERICONURL`: Override sender icon URL (optional)
 - `GITHUB_ACTION_REPOSITORY`: Override repository name (optional)
 - `ZITI_LOG`: Ziti log level 0-6 (default: 3)
 

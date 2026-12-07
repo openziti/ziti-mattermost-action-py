@@ -36,13 +36,13 @@ inputs:
       issue_comment.deleted sender.login=vercel[bot]
       issue_comment sender.login=vercel[bot] comment.body!~Ready
   senderUsername:
-    description: Mattermost username
+    description: Ignored. Each post uses the event's sender.login.
     required: false
-    default: GithubZ
+    deprecationMessage: senderUsername is ignored. Each post uses the event's sender.login. Remove this input.
   senderIconUrl:
-    description: Mattermost user icon URL
+    description: Ignored. Each post uses the event's sender.avatar_url.
     required: false
-    default: https://github.com/fluidicon.png
+    deprecationMessage: senderIconUrl is ignored. Each post uses the event's sender.avatar_url. Remove this input.
   destChannel:
     description: Mattermost channel (ignored because incoming webhooks are locked to a channel)
     required: false
